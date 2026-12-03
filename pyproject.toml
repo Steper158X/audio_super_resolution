@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "audio-sr"
+version = "1.0.0"
+description = "AudioSR: versatile audio super-resolution to 48 kHz (clean inference re-implementation)"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+# PyTorch is NOT listed on purpose: pip/uv would pull the CPU-only wheel from PyPI on Windows.
+# Install the CUDA build first: https://pytorch.org/get-started/locally/
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "soundfile>=0.12",
+    "huggingface_hub>=0.20",
+    "tqdm",
+]
+
+[project.optional-dependencies]
+app = ["gradio>=6"]  # app.py uses Gradio 6 APIs (css/js in launch, BrowserState)
+dev = ["pytest", "librosa"]
+
+[project.scripts]
+audio-sr = "audio_sr.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["audio_sr*"]
+
+[tool.pytest.ini_options]
+markers = ["slow: builds the full-size model on CPU"]

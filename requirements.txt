@@ -1,0 +1,9 @@
+# Install PyTorch for your platform first: https://pytorch.org/get-started/locally/
+# (or just run install.bat / install.sh, which does everything)
+torch>=2.1
+numpy>=1.24
+scipy>=1.10
+soundfile>=0.12
+huggingface_hub>=0.20
+tqdm
+gradio>=6
