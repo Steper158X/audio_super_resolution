@@ -6,18 +6,28 @@
 
 ## ใช้บน Google Colab โดยไม่ต้องติดตั้งในเครื่อง
 
-[![เปิดใน Google Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Steper158X/audio_super_resolution/blob/main/AudioSR_Colab.ipynb)
+[![เปิด Colab ภาษาไทย](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Steper158X/audio_super_resolution/blob/main/AudioSR_Colab_TH.ipynb) · [Open English Colab](https://colab.research.google.com/github/Steper158X/audio_super_resolution/blob/main/AudioSR_Colab.ipynb)
 
-เปิด [`AudioSR_Colab.ipynb`](AudioSR_Colab.ipynb) เลือก **Runtime → Change runtime type → T4 GPU** หากมีให้เลือก แล้วรันเซลล์จากบนลงล่าง
+เปิด [`AudioSR_Colab_TH.ipynb`](AudioSR_Colab_TH.ipynb) เลือก GPU ใน **Runtime → Change runtime type** แล้วรันเซลล์จากบนลงล่าง
 
-1. **Setup** ดาวน์โหลดโปรเจกต์และติดตั้งแพ็กเกจ
-2. **Load the model** ดาวน์โหลดโมเดลประมาณ 6 GB หากยังไม่มีในแคช
-3. **Enhance audio** อัปโหลดไฟล์หนึ่งไฟล์หรือหลายไฟล์ ปรับค่า แล้วฟังและดูสเปกโตรแกรมเปรียบเทียบก่อนดาวน์โหลดผลลัพธ์
-4. **Web UI** เป็นขั้นตอนเสริมที่ใช้โมเดลที่โหลดไว้แล้ว บน Colab ต้องเปิด `share_publicly` เองเพื่อสร้างลิงก์สาธารณะ `gradio.live` หากไม่ต้องการแชร์ ให้ใช้เซลล์ที่ 3
+1. **เตรียมระบบ** ดาวน์โหลดโปรเจกต์และติดตั้งแพ็กเกจ
+2. **โหลดโมเดล** ดาวน์โหลดโมเดลประมาณ 6 GB หากยังไม่มีในแคช
+3. **ประมวลผลเสียง** อัปโหลดไฟล์หนึ่งไฟล์หรือหลายไฟล์ ปรับค่า แล้วฟังและดูสเปกโตรแกรมเปรียบเทียบก่อนดาวน์โหลดผลลัพธ์
+4. **เปิด Web UI** เป็นขั้นตอนเสริมที่ใช้โมเดลที่โหลดไว้แล้ว บน Colab ต้องเปิด `share_publicly` เองเพื่อสร้างลิงก์สาธารณะ `gradio.live` หากไม่ต้องการแชร์ ให้ใช้เซลล์ที่ 3
 
 ในเซลล์แรก เปิด `save_to_drive` เพื่อเก็บผลลัพธ์ใน `MyDrive/AudioSR/output` และเปิด `cache_model_in_drive` เพื่อเก็บโมเดลไว้ใช้ในเซสชันถัดไป ไฟล์ใน `/content` จะหายเมื่อเซสชันสิ้นสุด
 
 รันโน้ตบุ๊กด้วย Jupyter ในโฟลเดอร์โปรเจกต์ได้เช่นกัน ฟังก์ชันเชื่อม Google Drive และอัปโหลดไฟล์ในโน้ตบุ๊กใช้ได้เฉพาะบน Colab
+
+### เลือก GPU อย่างไรให้คุ้ม
+
+| ลักษณะงาน | คำแนะนำ |
+|---|---|
+| ใช้นาน ๆ ครั้ง หรืออยากลองก่อนจ่าย | เริ่มที่ **T4 ฟรี** ถ้ามีให้เลือก ตั้ง `precision=fp16`, `batch_size=1` ถ้า VRAM ไม่พอให้ลด `chunk_seconds` เป็น `5.12` |
+| มี Pro อยู่แล้วและประมวลผลบ่อย | ลอง **L4** กับ `bf16` เป็นตัวแรก |
+| ทำไฟล์จำนวนมากหรือต้องส่งงานเร็ว | พิจารณา **A100** ถ้ามี ส่วน **H100** เหมาะเมื่อเวลาที่ประหยัดได้คุ้มกับ Compute Units ที่ใช้เพิ่ม |
+
+Colab ไม่รับประกันรุ่น GPU แม้สมัคร Pro และอัตราการใช้ Compute Units เปลี่ยนได้ ให้ลองไฟล์เดียวกันด้วยการตั้งค่าเดียวกัน แล้วเทียบเวลาที่ใช้และจำนวนหน่วยที่ถูกหักก่อนเลือก GPU
 
 ## สิ่งที่ต้องมี
 
@@ -165,7 +175,7 @@ out = sr.enhance(audio, sample_rate)
 | `audio_sr/cli.py` | อินเทอร์เฟซบรรทัดคำสั่ง |
 | `audio_sr/models/` | UNet, VAE, vocoder และการโหลดโมเดล diffusion |
 | `app.py`, `ui_text.py` | Web UI และข้อความภาษาอังกฤษกับภาษาไทย |
-| `AudioSR_Colab.ipynb` | โน้ตบุ๊กสำหรับ Colab และ Jupyter |
+| `AudioSR_Colab_TH.ipynb`, `AudioSR_Colab.ipynb` | โน้ตบุ๊กภาษาไทยและอังกฤษสำหรับ Colab และ Jupyter |
 | `tests/` | ชุดทดสอบด้วย `pytest` ไม่ต้องดาวน์โหลดโมเดล |
 
 สัญญาอนุญาต [MIT](LICENSE)

@@ -8,9 +8,9 @@ It loads the original checkpoints (`haoheliu/audiosr_basic`, `haoheliu/audiosr_s
 
 ## Run in Google Colab (no install)
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Steper158X/audio_super_resolution/blob/main/AudioSR_Colab.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Steper158X/audio_super_resolution/blob/main/AudioSR_Colab.ipynb) · [เปิด Colab ภาษาไทย](https://colab.research.google.com/github/Steper158X/audio_super_resolution/blob/main/AudioSR_Colab_TH.ipynb)
 
-Click the badge, choose **Runtime → Change runtime type → T4 GPU** (free), then run the cells in [`AudioSR_Colab.ipynb`](AudioSR_Colab.ipynb) from top to bottom:
+Choose a GPU under **Runtime → Change runtime type**, then run the cells in [`AudioSR_Colab.ipynb`](AudioSR_Colab.ipynb) or [`AudioSR_Colab_TH.ipynb`](AudioSR_Colab_TH.ipynb) from top to bottom:
 
 1. **Setup**: clones this repo and installs the packages. Colab already has CUDA PyTorch.
 2. **Load the model**: downloads ~6 GB the first time in each session.
@@ -18,7 +18,9 @@ Click the badge, choose **Runtime → Change runtime type → T4 GPU** (free), t
 4. **Web UI (optional)**: reuses the loaded model. On Colab, set `share_publicly` to opt in to a public `gradio.live` link. Use cell 3 for private processing.
 
 Tick `save_to_drive` in cell 1 to keep results in `MyDrive/AudioSR/output`; files in `/content` disappear when the session ends. Tick `cache_model_in_drive` to keep the model in Drive (6 GB) so it isn't downloaded every session.
-The notebook also runs in local Jupyter from the project folder; the Drive and upload features are Colab-only.
+The notebooks also run in local Jupyter from the project folder; the Drive and upload features are Colab-only.
+
+**GPU recommendation:** Start with a free **T4** if available (`fp16`, `batch_size=1`). For regular use on Pro, try an **L4** with `bf16` first. Consider an **A100** for larger jobs or tight deadlines, and an **H100** only if the time saved is worth the extra compute units. Availability and rates vary. Compare elapsed time and units used on the same file before upgrading.
 
 ## Requirements
 
@@ -192,7 +194,8 @@ audio_sr/
     diffusion.py    load checkpoint, cosine schedule, DDIM v-prediction + CFG
 tests/              pytest (no checkpoint download needed)
 app.py, ui_text.py  web UI and its texts (English / ไทย)
-AudioSR_Colab.ipynb Google Colab / Jupyter notebook
+AudioSR_Colab.ipynb    Google Colab / Jupyter notebook (English)
+AudioSR_Colab_TH.ipynb Google Colab / Jupyter notebook (ไทย)
 install.bat         Windows installer        run_ui.bat   Windows launcher
 install.sh          Linux/macOS installer    run_ui.sh    Linux/macOS launcher
 ```

@@ -141,18 +141,23 @@ def test_gradio_serves_result_copy_but_denies_archive(web, tmp_path, monkeypatch
     assert response.content == new.read_bytes()
 
 
-def notebook_cell(cell_id):
-    notebook = json.loads(Path(__file__).resolve().parents[1].joinpath("AudioSR_Colab.ipynb").read_text(encoding="utf-8"))
-    cell = next(cell for cell in notebook["cells"] if cell["metadata"].get("id") == cell_id)
-    return "".join(cell["source"])
+@pytest.fixture(params=["AudioSR_Colab.ipynb", "AudioSR_Colab_TH.ipynb"])
+def notebook_cells(request):
+    path = Path(__file__).resolve().parents[1] / request.param
+    notebook = json.loads(path.read_text(encoding="utf-8"))
+    cells = {cell["metadata"]["id"]: "".join(cell["source"])
+             for cell in notebook["cells"] if cell["cell_type"] == "code"}
+    for source in cells.values():
+        compile(source, str(path), "exec")
+    return cells
 
 
-def test_colab_does_not_launch_web_ui_without_opt_in(web, tmp_path, monkeypatch):
+def test_colab_does_not_launch_web_ui_without_opt_in(web, tmp_path, monkeypatch, notebook_cells):
     build = Mock()
     monkeypatch.setattr(web, "build_ui", build)
     monkeypatch.setattr(web, "OUT_DIR", tmp_path)
     previous_demo = Mock()
-    cell = notebook_cell("webui")
+    cell = notebook_cells["webui"]
     scope = {"IN_COLAB": True, "OUT_DIR": tmp_path, "demo": previous_demo}
     exec(cell, scope)
     previous_demo.close.assert_called_once()
@@ -163,12 +168,12 @@ def test_colab_does_not_launch_web_ui_without_opt_in(web, tmp_path, monkeypatch)
     assert not kwargs.get("allowed_paths")
 
 
-def test_colab_recovers_when_switching_back_after_model_load_failure(monkeypatch):
+def test_colab_recovers_when_switching_back_after_model_load_failure(monkeypatch, notebook_cells):
     import audio_sr
 
     first, reloaded = SimpleNamespace(device="cpu"), SimpleNamespace(device="cpu")
     monkeypatch.setattr(audio_sr, "AudioSR", Mock(side_effect=[first, RuntimeError("unavailable"), reloaded]))
-    cell = notebook_cell("load")
+    cell = notebook_cells["load"]
     scope = {"torch": torch}
     exec(cell, scope)
     assert scope["sr_model"] is first
